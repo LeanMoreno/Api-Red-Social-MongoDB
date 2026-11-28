@@ -1,0 +1,1870 @@
+{
+  "info": {
+    "_postman_id": "b8e4f9a2-5c3d-4e1a-9f8b-1a2b3c4d5e6f",
+    "name": "Anti-Social Net - Pruebas API (MongoDB)",
+    "description": "Colección de pruebas en formato Postman v2.1 para la API (MongoDB + Mongoose). Incluye carpeta de Preparación con guardado automático de IDs en variables de colección y casos de éxito y error.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "672f7e2a9b2b4e8593a10123",
+      "type": "string"
+    },
+    {
+      "key": "user2Id",
+      "value": "672f7e2a9b2b4e8593a10124",
+      "type": "string"
+    },
+    {
+      "key": "postId",
+      "value": "672f7e2a9b2b4e8593a10125",
+      "type": "string"
+    },
+    {
+      "key": "imageId",
+      "value": "672f7e2a9b2b4e8593a10126",
+      "type": "string"
+    },
+    {
+      "key": "commentId",
+      "value": "672f7e2a9b2b4e8593a10127",
+      "type": "string"
+    },
+    {
+      "key": "tagId",
+      "value": "672f7e2a9b2b4e8593a10128",
+      "type": "string"
+    },
+    {
+      "key": "userDeleteId",
+      "value": "672f7e2a9b2b4e8593a10129",
+      "type": "string"
+    },
+    {
+      "key": "postDeleteId",
+      "value": "672f7e2a9b2b4e8593a10130",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Preparación",
+      "description": "Instancia los recursos iniciales y guarda automáticamente sus ObjectIds en las variables de la colección.",
+      "item": [
+        {
+          "name": "1. Crear usuario 1 (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Crea el primer usuario y guarda su _id en {{userId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickName\": \"usuario_uno\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.usuario && json.usuario._id) pm.collectionVariables.set(\"userId\", json.usuario._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Crear usuario 2 (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Crea el segundo usuario y guarda su _id en {{user2Id}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickName\": \"usuario_dos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.usuario && json.usuario._id) pm.collectionVariables.set(\"user2Id\", json.usuario._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Crear post inicial (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "Crea un post inicial y guarda su _id en {{postId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Primera publicación de prueba en la red anti-social.\",\n  \"userId\": \"{{userId}}\",\n  \"imagenes\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1579546929518-9e396f3cc809\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json._id) pm.collectionVariables.set(\"postId\", json._id);",
+                  "  if (json.imagenes && json.imagenes[0] && json.imagenes[0]._id) pm.collectionVariables.set(\"imageId\", json.imagenes[0]._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Crear tag inicial (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags"
+              ]
+            },
+            "description": "Crea un tag inicial y guarda su _id en {{tagId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"tecnologia\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.tag && json.tag._id) pm.collectionVariables.set(\"tagId\", json.tag._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Crear comentario inicial (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios"
+              ]
+            },
+            "description": "Crea un comentario inicial y guarda su _id en {{commentId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Excelente publicación inicial.\",\n  \"userId\": \"{{user2Id}}\",\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.comentario && json.comentario._id) pm.collectionVariables.set(\"commentId\", json.comentario._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Crear usuario válido (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Registra un nuevo usuario válido en la colección users y guarda su _id en {{userDeleteId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickName\": \"usuario_tres\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.usuario && json.usuario._id) pm.collectionVariables.set(\"userDeleteId\", json.usuario._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error - Crear usuario con nickName duplicado (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Falla por restricción unique en MongoDB (código 11000) cuando el nickName ya está registrado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickName\": \"usuario_uno\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear usuario con nickName menor a 3 caracteres (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Falla en la validación de Joi porque nickName requiere mínimo 3 caracteres.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickName\": \"ab\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear usuario sin nickName (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Falla en la validación de Joi porque nickName es obligatorio.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener todos los usuarios (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Retorna el listado de todos los usuarios registrados."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener usuario por ID (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}"
+              ]
+            },
+            "description": "Retorna el detalle de un usuario específico por su ObjectId."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Obtener usuario con ID inválido (400 Bad Request)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/12345",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "12345"
+              ]
+            },
+            "description": "Falla en validarObjectId cuando el ID no tiene 24 caracteres hexadecimales."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Obtener usuario inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/672f7e2a9b2b4e8593a19999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "672f7e2a9b2b4e8593a19999"
+              ]
+            },
+            "description": "Retorna 404 cuando el ObjectId es válido pero no existe en la base de datos."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar usuario completo (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}"
+              ]
+            },
+            "description": "Actualiza el nickName de un usuario existente mediante PUT.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickName\": \"usuario_uno_actualizado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Modificar usuario parcialmente (200 OK)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}"
+              ]
+            },
+            "description": "Modifica el nickName de un usuario existente mediante PATCH.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickName\": \"usuario_uno_modificado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar usuario y sus recursos en cascada (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userDeleteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userDeleteId}}"
+              ]
+            },
+            "description": "Elimina el usuario {{userDeleteId}}, sus comentarios, sus posts y limpia referencias en followers/following sin destruir {{userId}}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Seguidores",
+      "item": [
+        {
+          "name": "Seguir a un usuario (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}/seguir/{{user2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}",
+                "seguir",
+                "{{user2Id}}"
+              ]
+            },
+            "description": "El usuario {{userId}} comienza a seguir al usuario {{user2Id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Seguir a sí mismo (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}/seguir/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}",
+                "seguir",
+                "{{userId}}"
+              ]
+            },
+            "description": "Falla cuando el id de origen y el targetId son iguales."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Seguir a un usuario que ya se sigue (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}/seguir/{{user2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}",
+                "seguir",
+                "{{user2Id}}"
+              ]
+            },
+            "description": "Falla si el targetId ya se encuentra en el arreglo following del usuario."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Seguir a un usuario inexistente (404 Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}/seguir/672f7e2a9b2b4e8593a19999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}",
+                "seguir",
+                "672f7e2a9b2b4e8593a19999"
+              ]
+            },
+            "description": "Falla cuando el targetId no corresponde a ningún usuario registrado."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener seguidores de un usuario (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{user2Id}}/seguidores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{user2Id}}",
+                "seguidores"
+              ]
+            },
+            "description": "Lista los usuarios que siguen al usuario indicado."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener seguidos de un usuario (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}/seguidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}",
+                "seguidos"
+              ]
+            },
+            "description": "Lista los usuarios a los que sigue el usuario indicado."
+          },
+          "response": []
+        },
+        {
+          "name": "Dejar de seguir a un usuario (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}/dejar-de-seguir/{{user2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}",
+                "dejar-de-seguir",
+                "{{user2Id}}"
+              ]
+            },
+            "description": "Elimina la relación de seguimiento entre {{userId}} y {{user2Id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Dejar de seguir a un usuario que no se sigue (404 Not Found)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{userId}}/dejar-de-seguir/{{user2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{userId}}",
+                "dejar-de-seguir",
+                "{{user2Id}}"
+              ]
+            },
+            "description": "Falla si el usuario origen no estaba siguiendo previamente a targetId."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "Crear post válido (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "Crea una publicación asociada a un usuario existente y guarda su _id en {{postDeleteId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Publicación de prueba en la red anti-social.\",\n  \"userId\": \"{{userId}}\",\n  \"imagenes\": [\n    {\n      \"url\": \"https://images.unsplash.com/photo-1579546929518-9e396f3cc809\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json._id) pm.collectionVariables.set(\"postDeleteId\", json._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error - Crear post sin descripción (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "Falla en la validación de Joi porque la descripción es obligatoria.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear post con userId inválido (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "Falla en Joi porque userId no es un ObjectId hexadecimal de 24 caracteres.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Publicación con ID inválido\",\n  \"userId\": \"id-invalido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear post con usuario inexistente (404 Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "Falla cuando el userId tiene formato válido pero el usuario no existe en la BD.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Publicación de usuario inexistente\",\n  \"userId\": \"672f7e2a9b2b4e8593a19999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener todos los posts (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "description": "Lista todas las publicaciones con autor, tags e imágenes embebidas."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener post por ID con comentarios visibles (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "description": "Retorna el post con sus imágenes, tags y únicamente los comentarios cuyo virtual visible sea true."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Obtener post inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/672f7e2a9b2b4e8593a19999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "672f7e2a9b2b4e8593a19999"
+              ]
+            },
+            "description": "Falla cuando el postId no existe en la colección posts."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar post completo (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "description": "Actualiza descripción y autor de un post existente mediante PUT.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Descripción actualizada completamente mediante PUT.\",\n  \"userId\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Modificar post parcialmente (200 OK)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "description": "Modifica parcialmente la descripción del post mediante PATCH.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Descripción modificada parcialmente con PATCH.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar post (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postDeleteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postDeleteId}}"
+              ]
+            },
+            "description": "Elimina el post {{postDeleteId}}, sus imágenes embebidas, archivos físicos locales y comentarios asociados sin destruir {{postId}}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Imágenes de Posts (Embebidas y Multer)",
+      "item": [
+        {
+          "name": "Agregar imagen por URL a un post (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image"
+              ]
+            },
+            "description": "Agrega un subdocumento de imagen mediante una URL externa al arreglo imagenes del post.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://images.unsplash.com/photo-1579546929518-9e396f3cc809\",\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json._id) pm.collectionVariables.set(\"imageId\", json._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Subir archivo físico de imagen con Multer (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image"
+              ]
+            },
+            "description": "En Postman seleccionar Body -> form-data: Key imagen (tipo File) y Key postId (tipo Text).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "postId",
+                  "value": "{{postId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "imagen",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear imagen sin URL ni archivo (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image"
+              ]
+            },
+            "description": "Falla en validarPostImage cuando no se envía ni archivo físico ni campo url.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear imagen con formato de URL inválido (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image"
+              ]
+            },
+            "description": "Falla en Joi porque el campo url no cumple con el formato URI válido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"texto-que-no-es-url\",\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear imagen en post inexistente (404 Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image"
+              ]
+            },
+            "description": "Falla cuando el postId indicado no existe en la base de datos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://images.unsplash.com/photo-1579546929518-9e396f3cc809\",\n  \"postId\": \"672f7e2a9b2b4e8593a19999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener todas las imágenes (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image"
+              ]
+            },
+            "description": "Lista todos los subdocumentos de imágenes de todos los posts."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener imagen por ID de subdocumento (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image/{{imageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image",
+                "{{imageId}}"
+              ]
+            },
+            "description": "Busca y retorna una imagen específica por el _id de su subdocumento."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar URL de una imagen (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image/{{imageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image",
+                "{{imageId}}"
+              ]
+            },
+            "description": "Actualiza la URL de un subdocumento de imagen existente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://images.unsplash.com/photo-1506744038136-46273834b3fb\",\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar imagen de un post (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/image/{{imageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "image",
+                "{{imageId}}"
+              ]
+            },
+            "description": "Remueve el subdocumento del arreglo imagenes del post y borra el archivo físico si está en /uploads."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Comentarios",
+      "item": [
+        {
+          "name": "Crear comentario en un post (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios"
+              ]
+            },
+            "description": "Crea un comentario referenciando un userId y un postId existentes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Excelente publicación, muy buen contenido.\",\n  \"userId\": \"{{userId}}\",\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.comentario && json.comentario._id) pm.collectionVariables.set(\"commentId\", json.comentario._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error - Crear comentario con descripción vacía (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios"
+              ]
+            },
+            "description": "Falla en la validación de Joi cuando descripcion está vacío o ausente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"\",\n  \"userId\": \"{{userId}}\",\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear comentario en post inexistente (404 Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios"
+              ]
+            },
+            "description": "Falla cuando el postId no existe en la colección posts.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Comentario en post que no existe\",\n  \"userId\": \"{{userId}}\",\n  \"postId\": \"672f7e2a9b2b4e8593a19999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener todos los comentarios (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios"
+              ]
+            },
+            "description": "Lista todos los comentarios con su atributo virtual visible calculado dinámicamente."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener comentarios visibles de un post (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}",
+                "comentarios"
+              ]
+            },
+            "description": "Lista únicamente los comentarios del post cuya antigüedad sea menor a MONTHS_TO_HIDE_COMMENTS."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener comentario por ID (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios",
+                "{{commentId}}"
+              ]
+            },
+            "description": "Retorna un comentario específico por su ObjectId."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar comentario (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios",
+                "{{commentId}}"
+              ]
+            },
+            "description": "Actualiza la descripción, userId y postId de un comentario existente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Comentario editado correctamente.\",\n  \"userId\": \"{{userId}}\",\n  \"postId\": \"{{postId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar comentario (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comentarios/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "comentarios",
+                "{{commentId}}"
+              ]
+            },
+            "description": "Elimina un comentario por su ObjectId."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tags y Asociación con Posts",
+      "item": [
+        {
+          "name": "Crear tag válido (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags"
+              ]
+            },
+            "description": "Crea una nueva etiqueta con nombre único en la colección tags.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"arquitectura\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.tag && json.tag._id) pm.collectionVariables.set(\"tagId\", json.tag._id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error - Crear tag duplicado (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags"
+              ]
+            },
+            "description": "Falla cuando ya existe un tag con el mismo nombre.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"tecnologia\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Crear tag sin nombre (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags"
+              ]
+            },
+            "description": "Falla en la validación de Joi porque nombre es obligatorio.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener todos los tags (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags"
+              ]
+            },
+            "description": "Lista todas las etiquetas registradas."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener tag por ID (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Retorna el detalle de un tag específico por su ObjectId."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar tag (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Modifica el nombre de un tag existente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"programacion\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Asociar tag a un post (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}",
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Agrega el ObjectId del tag al arreglo tags del post."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Asociar tag que ya estaba asociado al post (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}",
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Falla si el tagId ya se encuentra dentro del arreglo tags del post."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener posts asociados a un tag (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tags/{{tagId}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}",
+                "posts"
+              ]
+            },
+            "description": "Lista todas las publicaciones que contienen el tagId en su arreglo tags."
+          },
+          "response": []
+        },
+        {
+          "name": "Desasociar tag de un post (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}",
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Remueve el ObjectId del tag del arreglo tags del post."
+          },
+          "response": []
+        },
+        {
+          "name": "Error - Desasociar tag que no está asociado al post (404 Not Found)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}",
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Falla cuando se intenta quitar un tag que no pertenece al post."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar tag (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tags/{{tagId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Elimina el tag y remueve su ObjectId de todos los posts que lo referenciaban ($pull)."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

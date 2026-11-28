@@ -1,0 +1,860 @@
+openapi: 3.0.4
+info:
+  title: Anti-Social Net API
+  description: Documentación OpenAPI de la API REST de la red social.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Servidor de desarrollo local
+tags:
+  - name: Imágenes
+    description: Imágenes de los posts (URL)
+  - name: Usuarios
+    description: Gestión de usuarios del sistema
+  - name: Posts
+    description: Publicaciones de la red anti-social
+  - name: Comentarios
+    description: Interacciones en los posts
+  - name: Tags
+    description: Etiquetas para categorizar posts
+
+paths:
+  #USUARIOS#
+  /usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Obtiene todos los usuarios
+      responses:
+        "200":
+          description: Lista obtenida exitosamente
+    post:
+      tags: [Usuarios]
+      summary: Crea un nuevo usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Usuario"
+      responses:
+        "201":
+          description: Usuario creado exitosamente
+        "400":
+          description: Error en la validación de Joi
+        "409":
+          description: El nickName ya está en uso
+
+  /usuarios/{id}:
+    get:
+      tags: [Usuarios]
+      summary: Obtiene un usuario por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Usuario encontrado
+        "400":
+          description: ID inválido
+        "404":
+          description: Usuario no encontrado
+    put:
+      tags: [Usuarios]
+      summary: Actualiza un usuario existente
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Usuario"
+      responses:
+        "200":
+          description: Usuario actualizado
+        "400":
+          description: ID o nickName inválido
+        "404":
+          description: Usuario no encontrado
+        "409":
+          description: El nickName ya está en uso
+    patch:
+      tags: [Usuarios]
+      summary: Modifica el nickName de un usuario
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Usuario"
+      responses:
+        "200":
+          description: Usuario modificado
+        "400":
+          description: ID inválido
+        "404":
+          description: Usuario no encontrado
+        "409":
+          description: El nickName ya está en uso
+    delete:
+      tags: [Usuarios]
+      summary: Elimina un usuario por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Usuario eliminado
+        "400":
+          description: ID inválido
+        "404":
+          description: Usuario no encontrado
+
+  /usuarios/{id}/seguir/{targetId}:
+    post:
+      summary: Seguir a un usuario
+      description: Asocia una relación de seguimiento donde el usuario {id} comienza a seguir al usuario {targetId}.
+      tags:
+        - Usuarios
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario que realiza el seguimiento (seguidor)
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10123"
+        - name: targetId
+          in: path
+          required: true
+          description: ID del usuario a ser seguido (seguido)
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10124"
+      responses:
+        200:
+          description: Usuario seguido con éxito
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Usuario seguido con exito"
+        400:
+          description: Error en los parámetros o auto-seguimiento
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Un usuario no puede seguirse a si mismo"
+        404:
+          description: Usuario origen o usuario a seguir no encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Usuario a seguir no encontrado"
+        409:
+          description: El usuario ya sigue al objetivo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Ya sigues a este usuario"
+        500:
+          description: Error interno del servidor
+
+  /usuarios/{id}/dejar-de-seguir/{targetId}:
+    delete:
+      summary: Dejar de seguir a un usuario
+      description: Elimina la relación de seguimiento entre el usuario {id} y el usuario {targetId}.
+      tags:
+        - Usuarios
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario seguidor
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10123"
+        - name: targetId
+          in: path
+          required: true
+          description: ID del usuario que se dejará de seguir
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10124"
+      responses:
+        200:
+          description: Ha dejado de seguir al usuario correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Has dejado de seguir al usuario Juan correctamente"
+        400:
+          description: IDs inválidos
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Datos invalidos"
+                  error:
+                    type: string
+                    example: "targetId: El id debe ser un identificador válido de 24 caracteres hexadecimales"
+        404:
+          description: Usuario no encontrado o no se estaba siguiendo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "No sigues a este usuario"
+        500:
+          description: Error interno del servidor
+
+  /usuarios/{id}/seguidores:
+    get:
+      summary: Obtener seguidores de un usuario
+      description: Retorna la lista de usuarios que siguen al usuario indicado por {id}.
+      tags:
+        - Usuarios
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario a consultar
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10124"
+      responses:
+        200:
+          description: Lista de seguidores obtenida correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      pattern: "^[0-9a-fA-F]{24}$"
+                      example: "672f7e2a9b2b4e8593a10123"
+                    id:
+                      type: string
+                      pattern: "^[0-9a-fA-F]{24}$"
+                      example: "672f7e2a9b2b4e8593a10123"
+                    nickName:
+                      type: string
+                      example: "usuario1"
+        400:
+          description: ID inválido
+        404:
+          description: Usuario no encontrado
+        500:
+          description: Error interno del servidor
+
+  /usuarios/{id}/seguidos:
+    get:
+      summary: Obtener seguidos de un usuario
+      description: Retorna la lista de usuarios a los que sigue el usuario indicado por {id}.
+      tags:
+        - Usuarios
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del usuario a consultar
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10123"
+      responses:
+        200:
+          description: Lista de usuarios seguidos obtenida correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    _id:
+                      type: string
+                      pattern: "^[0-9a-fA-F]{24}$"
+                      example: "672f7e2a9b2b4e8593a10124"
+                    id:
+                      type: string
+                      pattern: "^[0-9a-fA-F]{24}$"
+                      example: "672f7e2a9b2b4e8593a10124"
+                    nickName:
+                      type: string
+                      example: "usuario2"
+        400:
+          description: ID inválido
+        404:
+          description: Usuario no encontrado
+        500:
+          description: Error interno del servidor
+
+  #POSTS#
+  /posts:
+    get:
+      tags: [Posts]
+      summary: Obtiene todos los posts
+      responses:
+        "200":
+          description: Lista de posts obtenida (se cachea en Redis)
+          headers:
+            X-Cache:
+              description: HIT si la respuesta salió de la caché de Redis, MISS si se consultó MongoDB, BYPASS si la caché está desactivada
+              schema:
+                type: string
+                enum: [HIT, MISS, BYPASS]
+    post:
+      tags: [Posts]
+      summary: Crea un nuevo post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Post"
+      responses:
+        "201":
+          description: Post creado exitosamente
+        "400":
+          description: Descripción o userId inválido
+        "404":
+          description: Usuario no encontrado
+
+  /posts/{id}:
+    get:
+      tags: [Posts]
+      summary: Obtiene un post por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Post encontrado (se cachea en Redis)
+          headers:
+            X-Cache:
+              description: HIT si la respuesta salió de la caché de Redis, MISS si se consultó MongoDB, BYPASS si la caché está desactivada
+              schema:
+                type: string
+                enum: [HIT, MISS, BYPASS]
+        "400":
+          description: ID inválido
+        "404":
+          description: Post no encontrado
+    put:
+      tags: [Posts]
+      summary: Actualiza un post por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - descripcion
+                - userId
+              properties:
+                descripcion:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                  example: "Descripción actualizada completamente mediante PUT."
+                userId:
+                  type: string
+                  pattern: "^[0-9a-fA-F]{24}$"
+                  example: "672f7e2a9b2b4e8593a10123"
+      responses:
+        "200":
+          description: Post actualizado
+        "400":
+          description: ID, descripción o userId inválido
+        "404":
+          description: Post o usuario no encontrado
+    patch:
+      tags: [Posts]
+      summary: Modifica parcialmente un post
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                descripcion:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                  example: "Descripción modificada."
+                userId:
+                  type: string
+                  pattern: "^[0-9a-fA-F]{24}$"
+                  example: "672f7e2a9b2b4e8593a10123"
+      responses:
+        "200":
+          description: Post modificado
+        "400":
+          description: ID o datos inválidos
+        "404":
+          description: Post o usuario no encontrado
+    delete:
+      tags: [Posts]
+      summary: Elimina un post por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Post eliminado
+        "400":
+          description: ID inválido
+        "404":
+          description: Post no encontrado
+
+  #COMENTARIOS#
+  /comentarios:
+    get:
+      tags: [Comentarios]
+      summary: Obtiene todos los comentarios
+      responses:
+        "200":
+          description: Lista de comentarios obtenida
+    post:
+      tags: [Comentarios]
+      summary: Crea un nuevo comentario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Comentario"
+      responses:
+        "201":
+          description: Comentario creado exitosamente
+        "400":
+          description: Descripción, userId o postId inválido
+        "404":
+          description: Usuario o post no encontrado
+
+  /comentarios/{id}:
+    get:
+      tags: [Comentarios]
+      summary: Obtiene un comentario por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Comentario encontrado
+        "400":
+          description: ID inválido
+        "404":
+          description: Comentario no encontrado
+    put:
+      tags: [Comentarios]
+      summary: Actualiza un comentario por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Comentario"
+      responses:
+        "200":
+          description: Comentario actualizado
+        "400":
+          description: ID o datos inválidos
+        "404":
+          description: Comentario, usuario o post no encontrado
+    delete:
+      tags: [Comentarios]
+      summary: Elimina un comentario por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Comentario eliminado
+        "400":
+          description: ID inválido
+        "404":
+          description: Comentario no encontrado
+
+  #TAGS#
+  /tags:
+    get:
+      tags: [Tags]
+      summary: Obtiene todos los tags
+      responses:
+        "200":
+          description: Lista de tags obtenida
+    post:
+      tags: [Tags]
+      summary: Crea un nuevo tag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Tag"
+      responses:
+        "201":
+          description: Tag creado exitosamente
+        "400":
+          description: Nombre inválido
+        "409":
+          description: El tag ya existe
+
+  /tags/{id}:
+    get:
+      tags: [Tags]
+      summary: Obtiene un tag por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Tag encontrado
+        "400":
+          description: ID inválido
+        "404":
+          description: Tag no encontrado
+    put:
+      tags: [Tags]
+      summary: Actualiza un tag por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Tag"
+      responses:
+        "200":
+          description: Tag actualizado
+        "400":
+          description: ID o nombre inválido
+        "404":
+          description: Tag no encontrado
+        "409":
+          description: El tag ya existe
+    delete:
+      tags: [Tags]
+      summary: Elimina un tag por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Tag eliminado
+        "400":
+          description: ID inválido
+        "404":
+          description: Tag no encontrado
+
+  /tags/{id}/posts:
+    get:
+      tags: [Tags]
+      summary: Obtiene los posts que tienen un tag
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Posts del tag obtenidos
+        "400":
+          description: ID inválido
+        "404":
+          description: Tag no encontrado
+
+  #IMAGENES#
+  /posts/image:
+    get:
+      tags: [Imágenes]
+      summary: Obtiene todas las imágenes de posts
+      responses:
+        "200":
+          description: Lista de imágenes obtenida
+    post:
+      tags: [Imágenes]
+      summary: Registra o sube una imagen para un post
+      description: |
+        Permite registrar una imagen asociada a un post:
+        - **Subida local (Postman: form-data)**: En la pestaña Body seleccionar `form-data`. En Key escribir "imagen", cambiar el tipo desplegable de Text a "File", y en el campo Value seleccionar el archivo o ubicación de la imagen en tu PC (formatos permitidos: jpg, jpeg, png, webp, gif). Agregar también la fila con Key "postId" (Text) y el ID del post en Value.
+        - **URL externa (Postman: raw JSON)**: Enviar JSON con los campos `url` y `postId`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - postId
+                - imagen
+              properties:
+                postId:
+                  type: string
+                  pattern: "^[0-9a-fA-F]{24}$"
+                  description: ID del post al que pertenece la imagen (tipo Text en form-data)
+                  example: "672f7e2a9b2b4e8593a10124"
+                imagen:
+                  type: string
+                  format: binary
+                  description: En Postman, colocar la palabra 'imagen' en Key, seleccionar tipo 'File' y en el campo Value elegir la ubicación de la imagen en la PC (jpg, jpeg, png, webp, gif)
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostImage"
+      responses:
+        "201":
+          description: Imagen creada exitosamente
+        "400":
+          description: URL o postId inválido
+        "404":
+          description: Post no encontrado
+
+  /posts/image/{id}:
+    get:
+      tags: [Imágenes]
+      summary: Obtiene una imagen por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Imagen encontrada
+        "400":
+          description: ID inválido
+        "404":
+          description: Imagen no encontrada
+    put:
+      tags: [Imágenes]
+      summary: Actualiza una imagen por ID
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - postId
+              properties:
+                postId:
+                  type: string
+                  pattern: "^[0-9a-fA-F]{24}$"
+                  example: "672f7e2a9b2b4e8593a10124"
+                imagen:
+                  type: string
+                  format: binary
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostImage"
+      responses:
+        "200":
+          description: Imagen actualizada
+        "400":
+          description: ID, URL o postId inválido
+        "404":
+          description: Imagen o post no encontrado
+    delete:
+      tags: [Imágenes]
+      summary: Quita una imagen de un post
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Imagen eliminada
+        "400":
+          description: ID inválido
+        "404":
+          description: Imagen no encontrada
+
+  #RUTAS ANIDADAS (Posts -> Comentarios/Tags)#
+  /posts/{id}/comentarios:
+    get:
+      tags: [Comentarios]
+      summary: Obtiene los comentarios de un post específico
+      description: Devuelve solo los comentarios visibles, es decir los que tienen menos de MONTHS_TO_HIDE_COMMENTS meses.
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+      responses:
+        "200":
+          description: Comentarios obtenidos
+        "400":
+          description: ID inválido
+        "404":
+          description: Post no encontrado
+
+  /posts/{id}/tags/{tagId}:
+    post:
+      tags: [Tags]
+      summary: Asigna un tag a un post
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+        - in: path
+          name: tagId
+          required: true
+          description: ID del tag (ObjectId de 24 caracteres)
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10125"
+      responses:
+        "200":
+          description: Tag asignado al post
+        "400":
+          description: ID o tagId inválido
+        "404":
+          description: Post o tag no encontrado
+        "409":
+          description: El tag ya está asociado al post
+    delete:
+      tags: [Tags]
+      summary: Quita un tag de un post
+      parameters:
+        - $ref: "#/components/parameters/PathId"
+        - in: path
+          name: tagId
+          required: true
+          description: ID del tag (ObjectId de 24 caracteres)
+          schema:
+            type: string
+            pattern: "^[0-9a-fA-F]{24}$"
+            example: "672f7e2a9b2b4e8593a10125"
+      responses:
+        "200":
+          description: Tag removido del post
+        "400":
+          description: ID o tagId inválido
+        "404":
+          description: Post o tag no encontrado, o el tag no está asociado al post
+
+components:
+  parameters:
+    PathId:
+      name: id
+      in: path
+      required: true
+      description: ID hexadecimal (ObjectId de 24 caracteres) del recurso
+      schema:
+        type: string
+        pattern: "^[0-9a-fA-F]{24}$"
+        example: "672f7e2a9b2b4e8593a10123"
+
+  schemas:
+    Usuario:
+      type: object
+      required:
+        - nickName
+      properties:
+        nickName:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: "Juancito"
+
+    Post:
+      type: object
+      required:
+        - descripcion
+        - userId
+      properties:
+        descripcion:
+          type: string
+          minLength: 3
+          maxLength: 500
+          example: "Este es mi primer post en la red anti-social."
+        userId:
+          type: string
+          pattern: "^[0-9a-fA-F]{24}$"
+          example: "672f7e2a9b2b4e8593a10123"
+        imagenes:
+          type: array
+          description: Lista opcional de imágenes iniciales del post
+          items:
+            type: object
+            required:
+              - url
+            properties:
+              url:
+                type: string
+                format: uri
+                maxLength: 500
+                example: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809"
+
+    Comentario:
+      type: object
+      required:
+        - descripcion
+        - userId
+        - postId
+      properties:
+        descripcion:
+          type: string
+          maxLength: 500
+          example: "Muy buen post!"
+        userId:
+          type: string
+          pattern: "^[0-9a-fA-F]{24}$"
+          example: "672f7e2a9b2b4e8593a10123"
+        postId:
+          type: string
+          pattern: "^[0-9a-fA-F]{24}$"
+          example: "672f7e2a9b2b4e8593a10124"
+
+    Tag:
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          maxLength: 50
+          example: "tecnologia"
+
+    PostImage:
+      type: object
+      required:
+        - postId
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 500
+          example: "https://images.unsplash.com/photo-1579546929518-9e396f3cc809"
+        postId:
+          type: string
+          pattern: "^[0-9a-fA-F]{24}$"
+          example: "672f7e2a9b2b4e8593a10124"
